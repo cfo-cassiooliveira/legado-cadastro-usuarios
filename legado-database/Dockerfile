@@ -1,8 +1,8 @@
 # Migrator do banco legado. Contexto de build: raiz do repositório (precisa do backend para o modelo EF).
 
 # Etapa 1: gera o EF migration bundle (executável self-contained para Linux).
-# Versões fixadas por digest (OWASP A03): SDK 10.0.404 / SQL Server 2025. Atualize tag e digest juntos.
-FROM mcr.microsoft.com/dotnet/sdk:10.0.404@sha256:fe0fd4e93bd2fbb47c883b7a6369e5c8d3db8bf01cdc5981f6ee35fbdf3ff4fb AS build
+# Versões fixadas por digest (OWASP A03): SDK 10.0.405 / SQL Server 2025. Atualize tag e digest juntos.
+FROM mcr.microsoft.com/dotnet/sdk:10.0.405@sha256:75e4e163eab3277548a21815b44d3ac4aef3ecfd86150ab7543ba9074555dc2e AS build
 WORKDIR /src
 COPY dotnet-tools.json Directory.Build.props Directory.Packages.props .editorconfig ./
 RUN dotnet tool restore
@@ -17,7 +17,14 @@ RUN dotnet ef migrations bundle \
       --output /out/efbundle
 
 # Etapa 2: reaproveita a imagem do SQL Server apenas pelo sqlcmd (mesma imagem do banco, já baixada).
-FROM mcr.microsoft.com/mssql/server:2025-latest@sha256:05644dad1266ca3d445d1e8f6d2ebb9a6a03df9a39376e0f7b48917356dca9d9
+FROM mcr.microsoft.com/mssql/server:2025-latest@sha256:8b39805405ae65bd6342cc9e848ee8fe33f7af819b85899654610c368ebfb901
+# Só o sqlcmd é usado aqui: remove o motor do banco (traz binários Go com CVEs que o Trivy acusa) e aplica as correções do
+# Ubuntu que a imagem oficial ainda não tem. O serviço "db" do compose continua com a imagem oficial intacta.
+USER root
+RUN rm -rf /opt/mssql /opt/mssql-extensibility \
+ && apt-get update \
+ && apt-get install -y --no-install-recommends --only-upgrade libc-bin libc6 login passwd \
+ && rm -rf /var/lib/apt/lists/*
 WORKDIR /migrator
 # O bundle é single-file e extrai dependências; o home do usuário mssql não é gravável.
 ENV DOTNET_BUNDLE_EXTRACT_BASE_DIR=/tmp/efbundle

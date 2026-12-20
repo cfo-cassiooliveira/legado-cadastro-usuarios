@@ -23,7 +23,7 @@ FROM mcr.microsoft.com/mssql/server:2025-latest@sha256:8b39805405ae65bd6342cc9e8
 USER root
 RUN rm -rf /opt/mssql /opt/mssql-extensibility \
  && apt-get update \
- && apt-get install -y --only-upgrade libc-bin libc6 login passwd \
+ && apt-get install -y --no-install-recommends --only-upgrade libc-bin libc6 login passwd \
  && rm -rf /var/lib/apt/lists/*
 WORKDIR /migrator
 # O bundle é single-file e extrai dependências; o home do usuário mssql não é gravável.

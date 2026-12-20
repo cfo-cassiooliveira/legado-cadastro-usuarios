@@ -27,7 +27,7 @@ public sealed class LegadoApiFactory : WebApplicationFactory<Program>, IAsyncLif
 
     // Mesma imagem (tag + digest) do docker-compose.yml e do migrator: testes reprodutíveis.
     private const string SqlServerImage =
-        "mcr.microsoft.com/mssql/server:2025-latest@sha256:05644dad1266ca3d445d1e8f6d2ebb9a6a03df9a39376e0f7b48917356dca9d9";
+        "mcr.microsoft.com/mssql/server:2025-latest@sha256:8b39805405ae65bd6342cc9e848ee8fe33f7af819b85899654610c368ebfb901";
 
     private readonly MsSqlContainer _database = new MsSqlBuilder(SqlServerImage).Build();
 

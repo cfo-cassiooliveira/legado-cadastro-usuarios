@@ -61,7 +61,7 @@ dotnet build Legado.slnx --nologo -v q -warnaserror        # silencioso; se falh
 dotnet test --solution Legado.slnx --no-logo -v q          # integração exige Docker (Testcontainers)
 dotnet tool restore && dotnet ef migrations add <Nome> \
   --project legado-database/src/Legado.Database --startup-project legado-database/src/Legado.Database
-cd legado-frontend && npm ci --silent --no-audit --no-fund && npx ng test --watch=false && npx ng lint && npm run lint:styles && npx ng build
+cd legado-frontend && npm ci --silent --no-audit --no-fund && npx ng test --watch=false && npx ng lint && npm run lint:styles && npx prettier --check "src/**/*.{ts,html,scss}" && npx ng build
 ./scripts/e2e.sh                                           # E2E com a stack de pé (Playwright em container)
 ./scripts/sonar-analysis.sh                                # SonarQube local (../sonarqube) + Quality Gate (ADR-0004)
 cp .env.example .env && docker compose up -d --build       # http://localhost:4200
